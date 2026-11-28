@@ -4,13 +4,20 @@ from pathlib import Path
 from app.services.chunking import create_chunks
 from app.services.pdf_ingestion import pdf_extractor
 import os
+from functools import lru_cache
 
 
 
 DB_NAME = str(Path(__file__).parent.parent.parent / "vector_db")
 COLLECTION_NAME = "research_papers"
 
-embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+# embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+
+@lru_cache(maxsize=1)
+def get_embeddings():
+    return HuggingFaceEmbeddings(
+        model_name="all-MiniLM-L6-v2"
+    )
 
 def create_embeddings(chunks: list[dict])->Chroma:
     if not chunks:
@@ -38,7 +45,7 @@ def create_embeddings(chunks: list[dict])->Chroma:
     # save everything to ChromaDB
     vectorstore = Chroma.from_texts(
         texts=texts,
-        embedding=embeddings,
+        embedding=get_embeddings(),
         metadatas=metadatas,
         ids=ids,
         collection_name=COLLECTION_NAME,
