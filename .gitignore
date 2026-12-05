@@ -1,1 +1,22 @@
+# Research paper PDFs and local data
 data/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Pytest
+.pytest_cache/
+
+# ChromaDB
+vector_db/
+
+# Virtual environment
+.venv/
+
+# Environment variables and secrets
+.env
+
+# Editor and operating system files
+.vscode/
+.DS_Store
