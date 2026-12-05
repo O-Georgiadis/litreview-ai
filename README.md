@@ -1,21 +1,22 @@
-
 # LitReview AI
 
 An AI-powered research assistant designed to help researchers explore academic papers, retrieve relevant information, and generate answers grounded in scientific literature.
 
-The project uses Retrieval-Augmented Generation (RAG) to answer questions based on indexed research papers, with source and page references.
+The application uses Retrieval-Augmented Generation (RAG) to answer questions based on indexed research papers, providing source and page references alongside generated answers.
 
-## Current Features
+## Features
 
 - PDF extraction using Unstructured with high-resolution layout analysis.
-- Extraction of text elements and page-level metadata.
+- Text extraction with page-level metadata preservation.
 - Text chunking with overlapping sections.
-- Local embeddings using `all-MiniLM-L6-v2`.
+- Local semantic embeddings using `all-MiniLM-L6-v2`.
 - Persistent vector storage using ChromaDB.
 - Semantic retrieval of relevant paper excerpts.
 - Answer generation using OpenAI models.
-- Structured responses using Pydantic, including source citations and page numbers.
-- Unit and integration tests.
+- Structured responses using Pydantic.
+- Source citations with paper names and page numbers.
+- Insufficient-evidence handling to reduce unsupported answers.
+- Interactive Gradio interface with conversation history and retrieved-context display.
 
 ## Project Architecture
 
@@ -32,6 +33,8 @@ litreview-ai/
 ├── scripts/
 │   └── inspect_pdf_ingestion.py
 ├── tests/
+├── ui/
+│   └── gradio_app.py
 ├── data/
 ├── vector_db/
 ├── requirements.txt
@@ -60,7 +63,7 @@ Install dependencies:
 
 ```bash
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ## Configuration
@@ -99,7 +102,7 @@ Run:
 python -m app.services.embeddings
 ```
 
-This executes the current pipeline:
+This executes the ingestion pipeline:
 
 1. Extract PDF elements and metadata.
 2. Split extracted text into chunks.
@@ -107,6 +110,30 @@ This executes the current pipeline:
 4. Store chunks and metadata in persistent ChromaDB.
 
 The vector database is stored locally in `vector_db/`.
+
+Run the ingestion pipeline again when adding new research papers.
+
+## Launching the Application
+
+After indexing your research papers, launch the Gradio interface:
+
+```bash
+python -m ui.gradio_app
+```
+
+Open the local URL printed in your terminal, usually:
+
+```text
+http://127.0.0.1:7860
+```
+
+The interface provides:
+
+- A conversation panel for asking questions.
+- Generated answers with source citations.
+- A retrieved-context panel displaying the relevant paper excerpts.
+
+Currently, previous conversation messages are displayed in the chat history but are not used to resolve follow-up questions. Each question is processed independently.
 
 ## Testing
 
@@ -122,20 +149,28 @@ Run the complete test suite:
 python -m pytest tests/ -v
 ```
 
-Integration tests may require local PDF files, an initialized embedding model, and a valid OpenAI API key.
+Integration tests may require:
+
+- Research PDFs in the `data/` directory.
+- A valid OpenAI API key.
+- Downloaded embedding models and their dependencies.
+
+Some integration tests make real API requests and may incur usage charges.
 
 ## Current Limitations
 
 - Multi-column PDF reading order requires visual verification.
 - Table extraction is imperfect and may require manual verification.
-- Retrieved information and generated citations should be checked against the original papers.
-- The project is currently focused on the backend RAG pipeline. The user interface and deployment are planned next.
+- Similarity retrieval can return passages that are related to a question but do not directly answer it.
+- Generated citations should be checked against the original research papers.
+- Conversational follow-up questions are not yet supported by the answering backend.
 
 ## Future Development
 
-- Interactive Gradio interface.
+- Document uploading and indexing through the interface.
 - Deployment on Hugging Face Spaces.
 - Structured extraction of experimental results and paper characteristics.
 - Cross-paper comparisons.
 - Retrieval and answer-quality evaluation.
 - Comparison of embedding models and retrieval configurations.
+- Conversational question answering.
