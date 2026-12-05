@@ -1,5 +1,7 @@
 import gradio as gr
+from pathlib import Path
 from app.services.answering import generate_answer_with_context
+from app.services.embeddings import index_uploaded_pdfs
 
 
 def format_context(context):
@@ -68,6 +70,44 @@ def chat(history):
     return history, format_context(context)
 
 
+def index_pdfs(uploaded_files):
+    if not uploaded_files:
+        return "Please upload at least one PDF."
+
+    pdf_paths = [Path(file_path) for file_path in uploaded_files]
+
+    results = index_uploaded_pdfs(pdf_paths)
+
+    status_messages = []
+
+    for result in results:
+        source = result["source"]
+        status = result["status"]
+
+        if status == "indexed":
+            status_messages.append(
+                f"{source}: Indexed successfully "
+                f"({result['chunks_added']} chunks)"
+            )
+
+        elif status == "already_indexed":
+            status_messages.append(
+                f"{source}: Already indexed. Skipped."
+            )
+
+        elif status == "no_content":
+            status_messages.append(
+                f"{source}: No extractable content found."
+            )
+
+        else:
+            status_messages.append(
+                f"{source}: Failed — {result['error']}"
+            )
+
+    return "\n".join(status_messages)
+
+
 def main():
     def put_message_in_chatbot(message, history):
 
@@ -93,6 +133,27 @@ def main():
             Ask questions about your indexed research papers!
             """
         )
+        with gr.Accordion("Upload and index research papers", open=False):
+            pdf_files = gr.File(
+                label="Upload PDF files",
+                file_count="multiple",
+                file_types=[".pdf"],
+                type="filepath",
+            )
+
+            index_button = gr.Button("Index PDFs")
+
+            indexing_status = gr.Textbox(
+                label="Indexing results",
+                interactive=False,
+                lines=5,
+            )
+
+            index_button.click(
+                fn=index_pdfs,
+                inputs=pdf_files,
+                outputs=indexing_status,
+            )
 
         with gr.Row():
             with gr.Column(scale=1):

@@ -1,6 +1,4 @@
-
 import pytest
-
 from app.services import answering, embeddings
 
 
@@ -22,6 +20,8 @@ def test_full_rag_pipeline_with_real_chromadb_and_llm(
     chunks = [
         {
             "chunk_id": "paper_1_chunk_1",
+            "document_id": "paper_1",
+            "element_index": 0,
             "chunk_text": (
                 "The proposed aerial object detection model "
                 "was evaluated using the DOTA dataset."
@@ -32,6 +32,8 @@ def test_full_rag_pipeline_with_real_chromadb_and_llm(
         },
         {
             "chunk_id": "paper_2_chunk_1",
+            "document_id": "paper_2",
+            "element_index": 0,
             "chunk_text": (
                 "The image classification experiments "
                 "were conducted using the CIFAR-10 dataset."

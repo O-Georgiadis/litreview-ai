@@ -1,6 +1,4 @@
-
 import shutil
-
 import pytest
 
 from app.services import embeddings as embedding_service
